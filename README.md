@@ -38,3 +38,13 @@ Analysierter Fork: [4meinereiner/heitis-game-suite bei 2fddaf9](https://github.c
 5. Die App auf schmalem Smartphone und Tablet öffnen sowie die Texteinstellung für große Schrift prüfen.
 
 Der Automatenlauf auf dem Rechner prüft keine Touch-Latenz und keine physische Funkverbindung zwischen Smartphones.
+
+## Verifizierter Release-Stand
+
+- [Version 1.0.0](https://github.com/4meinereiner/Huehnerhockey/releases/tag/v1.0.0) basiert auf `bcbe467`. [Build und automatisierte Tests](https://github.com/4meinereiner/Huehnerhockey/actions/runs/48623369744)
+- Paket `de.huehnerhockey`, VersionCode `1`. Signatur und Ausrichtung geprüft. SHA-256 der APK `19b961bf635db00d2736b468aeed0e9736502731c48b3bf5e9deaa3cb7c052cf`.
+- Die veröffentlichte APK wurde auf Android 15 bei 720 × 1560 installiert und gestartet. Das Menü, Start und Touch-Bedienung einer Solo-Partie, Stummschaltung und Rückkehr ins Menü wurden als Starttest durchlaufen. [Testlauf und Bildnachweise](https://github.com/4meinereiner/Huehnerhockey/actions/runs/48623748055/artifacts/16445246394)
+- Physik, Popo-Pass, Hahn, Torzählung, Revanche, ungültige Nachrichten und zwei TCP-Gegenstellen sind automatisiert geprüft. Das Spielen auf zwei physischen Geräten im selben WLAN steht aus.
+- Die Erst-APK wurde mit einem temporären Schlüssel signiert. Vor dem Verteilen einer Folgeversion als Update muss eine dauerhafte Signierung eingerichtet werden. Für den Wechsel von Version 1.0.0 auf eine anders signierte APK ist eine Neuinstallation erforderlich.
+
+Für eine dauerhafte Signierung akzeptiert der Build die GitHub-Secrets `HH_KEYSTORE_BASE64`, `HH_KEY_ALIAS` und `HH_KEY_PASS`. Die Schlüsseldatei gehört weder ins Repository noch in Release-Artefakte.
