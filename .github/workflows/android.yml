@@ -1,0 +1,62 @@
+name: Android V1
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: huehnerhockey-main
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test match and two peers
+        run: bash scripts/test.sh
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Build and verify signed APK
+        env:
+          HH_KEY_B64: ${{ secrets.HH_KEYSTORE_BASE64 }}
+          HH_KEY_ALIAS: ${{ secrets.HH_KEY_ALIAS }}
+          HH_KEY_PASS: ${{ secrets.HH_KEY_PASS }}
+        run: |
+          if [[ -n "$HH_KEY_B64" ]]; then
+            umask 077
+            export HH_KEYSTORE="$RUNNER_TEMP/huehnerhockey.p12"
+            printf '%s' "$HH_KEY_B64" | base64 --decode > "$HH_KEYSTORE"
+          fi
+          bash scripts/build.sh
+      - name: Upload APK and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: Huehnerhockey-Android
+          path: |
+            build/Huehnerhockey-1.0.0.apk
+            build/Huehnerhockey-1.0.0.apk.sha256
+          if-no-files-found: error
+      - name: Publish V1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Version 1.0.0 is already published."
+          else
+            gh release create v1.0.0 --target "$GITHUB_SHA" --title "Hühnerhockey 1.0.0" \
+              --notes-file RELEASE.md build/Huehnerhockey-1.0.0.apk build/Huehnerhockey-1.0.0.apk.sha256
+          fi
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/huehnerhockey.p12" build/local-signing.p12
